@@ -1,0 +1,20 @@
+# Var Assign sample definitions.
+# Paste into the Definitions field (or save as a text file and point
+# the Definitions file field at it).
+
+# Characters: short form is the name, the rest is appended on first use.
+A = Arona | light blue hair with a pink inner color, heterochromia, white sailor uniform, big white ribbon
+B = Midori | green twin braids, maid outfit, green eyes
+
+# A shared part, referenced from other definitions (nesting works).
+UNIFORM = a navy school uniform, white blouse, red ribbon tie
+C = Sana | {$UNIFORM}, brown bob hair, amber eyes
+
+# A prop and an environment: no "|" needed when there is no short form.
+SWORD = a glowing blue greatsword with a silver guard
+ROOM = a classroom at sunset, warm sunlight through the windows, dust motes in the air
+
+# A wildcard character slot (requires a wildcard file at
+# extensions/sd-dynamic-prompts/wildcards/my_wildcards/characters.txt).
+# The draw is fixed per symbol within one generation.
+GUEST = __my_wildcards/characters__
