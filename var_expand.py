@@ -29,6 +29,14 @@ Rules:
     ignored. A later definition of the same symbol overrides an
     earlier one.
   * The short/full split is the first '|' that is not inside {}.
+  * Choice definitions: 'SYMBOL = option1 || option2 || ...' (the
+    '||' separator counts only outside {} groups). One option is
+    picked ONCE per symbol per expansion -- the same draw the
+    wildcard rule below makes -- and stays fixed for every reference
+    in that generation, so a choice symbol keeps one identity like
+    any other symbol. The pick uses the wildcard seed's RNG, so a
+    fixed Wildcard seed reproduces it. Each option may itself use
+    the 'short | detail' form, {$OTHER} references and __wildcards__.
   * {a|b} choice groups pass through untouched for sd-dynamic-prompts,
     as do __wildcards__.
   * A definition's text may itself contain {$OTHER} references; they
@@ -70,8 +78,38 @@ def _split_short_full(value):
     return text, text
 
 
+def _split_choices(value):
+    """Split 'opt1 || opt2 || ...' on '||' outside any {} group.
+
+    Returns the list of options, or None when there is no top-level
+    '||'. A single '|' is the short/full separator, never a choice."""
+    parts = []
+    depth = 0
+    start = 0
+    i = 0
+    while i < len(value):
+        ch = value[i]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth = max(0, depth - 1)
+        elif ch == "|" and depth == 0 and value[i + 1:i + 2] == "|":
+            parts.append(value[start:i])
+            i += 2
+            start = i
+            continue
+        i += 1
+    if not parts:
+        return None
+    parts.append(value[start:])
+    return [p.strip() for p in parts]
+
+
 def load_definitions(text):
-    """Parse definition lines into {symbol: (short, full)}."""
+    """Parse definition lines into {symbol: (short, full)}.
+
+    A choice definition ('A = x || y') is stored as
+    ('choice', [option, ...]) instead; expand() resolves it."""
     defs = {}
     for lineno, raw in enumerate((text or "").splitlines(), 1):
         line = raw.strip()
@@ -90,7 +128,16 @@ def load_definitions(text):
         if not value.strip():
             raise ValueError(
                 f"definition line {lineno}: empty text for symbol {symbol!r}")
-        defs[symbol] = _split_short_full(value)
+        options = _split_choices(value)
+        if options is not None:
+            if len(options) < 2 or any(not o for o in options):
+                raise ValueError(
+                    f"definition line {lineno}: choice for symbol "
+                    f"{symbol!r} needs at least two non-empty options "
+                    "separated by '||'")
+            defs[symbol] = ("choice", options)
+        else:
+            defs[symbol] = _split_short_full(value)
     return defs
 
 
@@ -110,6 +157,7 @@ def expand(text, defs, wc=None):
     resolved_forms = {}
     wc_memo = {}
     wc_used = {}
+    choice_rng = wc["rng"] if wc else random.Random()
 
     def resolve_chunk(symbol, chunk):
         if wc is None or "__" not in chunk:
@@ -142,7 +190,13 @@ def expand(text, defs, wc=None):
 
     def get_forms(symbol):
         if symbol not in resolved_forms:
-            short, full = defs[symbol]
+            raw = defs[symbol]
+            if isinstance(raw[1], list):
+                # Choice definition: pick ONE option per symbol per
+                # expansion (memoized in resolved_forms), so every
+                # reference in this generation sees the same pick.
+                raw = _split_short_full(choice_rng.choice(raw[1]))
+            short, full = raw
             resolved_forms[symbol] = (resolve_chunk(symbol, short),
                                       resolve_chunk(symbol, full))
         return resolved_forms[symbol]

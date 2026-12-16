@@ -7,8 +7,15 @@ one per line:
     A = Arona | light blue hair, heterochromia, sailor uniform
     SWORD = a glowing blue greatsword
     ROOM = a classroom at sunset
+    HERO = __cast/alpha__ || __cast/beta__
 
 (full form is composed: short + added detail)
+
+A '||' choice definition picks ONE of its options per symbol per
+generation (drawn with the Wildcard seed, so a fixed seed reproduces
+the pick); every reference in that generation then expands to the
+same option, with the usual first-full / later-short rule applied
+to the picked option.
 
 A symbol can stand for anything: a character, a prop, an environment.
 References in the positive prompt:

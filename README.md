@@ -60,6 +60,23 @@ Definitions may reference other symbols (`PARTY = {$A} {$B}`), and a
 definition's text may contain `{a|b}` choice groups: those pass through
 untouched and are resolved afterwards by sd-dynamic-prompts.
 
+## Choice definitions
+
+Separate options with `||` to make a symbol stand for one of several
+alternatives:
+
+```
+HERO = __cast/alpha__ || __cast/beta__ || a wandering knight
+```
+
+Var Assign picks **one option per symbol per generation**, using the
+Wildcard seed (a fixed seed reproduces the pick), and every reference
+in that generation expands to the picked option — the symbol keeps
+one identity, exactly like a wildcard draw. Each option may itself
+use the `short | detail` form, `{$OTHER}` references and wildcards.
+A `{a|b}` group is not a choice definition: the `||` only counts
+outside `{}` groups.
+
 ## Wildcards in definitions
 
 A definition may contain sd-dynamic-prompts wildcards, e.g.
