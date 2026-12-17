@@ -10,6 +10,23 @@ limit, unlike cast/position-based systems.
 
 ## Installation
 
+### Extension version (recommended)
+
+Copy the `extension/` folder as `extensions/var-assign/` in your WebUI
+root and restart the WebUI. The extension is always on, so it does not
+occupy the selectable-script slot and can be combined with other
+selectable scripts (such as Cast Expand). It also adds memory:
+
+- **Auto-save**: the definitions box, definitions-file path and wildcard
+  seed are saved on every generation and restored on startup, surviving
+  restarts and ui-config resets.
+- **Presets**: named definition sets (plain text files in `presets/`)
+  that can be loaded, saved and deleted from the Var Assign accordion.
+
+Expansion semantics are identical to the script version below.
+
+### Script version
+
 1. Copy `var_assign_script.py` and `var_expand.py` into your WebUI's
    `scripts/` folder (the two files must sit next to each other).
 2. Restart the WebUI.
@@ -105,8 +122,9 @@ Var Assign; they remain sd-dynamic-prompts' per-image draws.
 
 ## Known limitations
 
-- As a selectable script, Var Assign cannot be combined with another
-  selectable script (such as Cast Expand) in the same generation.
+- The script version, being a selectable script, cannot be combined
+  with another selectable script (such as Cast Expand) in the same
+  generation. The extension version has no such restriction.
 - If you group symbols into a set definition (`PARTY = {$A} {$B} {$C}`),
   which member receives the full form can shift when the same symbols
   are also referenced elsewhere in the prompt. List sets directly in
