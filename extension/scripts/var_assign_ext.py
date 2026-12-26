@@ -130,6 +130,12 @@ def ui_delete_preset(name):
     return gr.update(choices=list_presets(), value=None)
 
 
+def ui_refresh_presets(current):
+    choices = list_presets()
+    value = current if current in choices else None
+    return gr.update(choices=choices, value=value)
+
+
 # ---------------------------------------------------------------- expansion
 
 def _load_expander():
@@ -208,10 +214,12 @@ class VarAssignExt(scripts.Script):
                         label="Preset",
                         choices=list_presets(),
                         value=state["last_preset"] or None,
+                        allow_custom_value=True,
                         scale=3,
                     )
                     load_btn = gr.Button("Load", scale=1)
                     delete_btn = gr.Button("Delete", scale=1)
+                    refresh_btn = gr.Button("Refresh list", scale=1)
                 with gr.Row():
                     preset_name = gr.Textbox(
                         label="Preset name (for saving)", value="", scale=3
@@ -222,6 +230,7 @@ class VarAssignExt(scripts.Script):
                     fn=ui_save_preset, inputs=[preset_name, defs_text], outputs=[preset]
                 )
                 delete_btn.click(fn=ui_delete_preset, inputs=[preset], outputs=[preset])
+                refresh_btn.click(fn=ui_refresh_presets, inputs=[preset], outputs=[preset])
         return [enabled, defs_text, defs_file, wc_seed, preset]
 
     def before_process(self, p, enabled, defs_text, defs_file, wc_seed, preset):
